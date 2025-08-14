@@ -1,0 +1,63 @@
+Here is the structured syllabus content:
+
+*MODULE I – Intelligent Agents*
+* Introduction to Artificial Intelligence
+* Intelligent Agents: Agents & Environment
+* Concept of Rationality
+* Nature of Environments
+* Structure of Agents
+*Case Study:* Autonomous Delivery Robots
+
+*MODULE II – Problem Solving Agents*
+* Uninformed Search Strategies
+* Heuristic Search Strategies
+* Heuristic Functions
+* Local Search and Optimization Problems
+* Local Search in Continuous Space
+* Search with Nondeterministic Actions
+* Search in Partially Observable Environments
+* Online Search Agents and Unknown Environments
+*Case Study:* Autonomous Vehicle Navigation in Unknown Environments
+
+*MODULE III – Game Playing and CSP*
+* Adversarial Search
+* Games
+* Optimal Decisions in Games
+* Alpha-Beta Pruning
+* Stochastic Games
+* Partially Observable Games
+* Constraint Satisfaction Problems
+* Constraint Propagation
+* Backtracking Search for CSP
+* Local Search for CSP
+* Structure of CSP
+*Case Study:* Artificial Intelligence System Plays Chess
+
+*MODULE IV – Logical Agents*
+* Knowledge-Based Agents
+* Propositional Logic
+* Propositional Theorem Proving
+* Propositional Model Checking
+* Agents Based on Propositional Logic
+* First-Order Logic
+* Syntax and Semantics of First-Order Logic
+* Knowledge Representation and Engineering
+* Inferences in First-Order Logic
+* Forward Chaining
+* Backward Chaining
+* Resolution
+*Case Study:* Automated Personal Assistant
+
+*MODULE V – Knowledge Representation and Planning*
+* Ontological Engineering
+* Categories and Objects
+* Events
+* Mental Objects and Modal Logic
+* Reasoning Systems for Categories
+* Reasoning with Default Information
+* Classical Planning
+* Algorithms for Classical Planning
+* Time, Schedule, and Resources Analysis
+* Hierarchical Planning
+* Planning and Acting in Non-Deterministic Domains
+*Case Study:* Autonomous Warehouse Management System (WMS)

@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Academic Content Generator</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            padding: 30px;
+        }
+
+        .input-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            border: 2px dashed #dee2e6;
+        }
+
+        .input-section h2 {
+            color: #495057;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 8px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #4facfe;
+            box-shadow: 0 0 0 3px rgba(79, 172, 254, 0.1);
+        }
+
+        .form-group textarea {
+            min-height: 150px;
+            resize: vertical;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(79, 172, 254, 0.4);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .output-section {
+            background: #ffffff;
+            border: 1px solid #dee2e6;
+            border-radius: 10px;
+            padding: 25px;
+        }
+
+        .output-section h2 {
+            color: #495057;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .tabs {
+            display: flex;
+            border-bottom: 2px solid #dee2e6;
+            margin-bottom: 20px;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            border: none;
+            background: transparent;
+            font-weight: 600;
+            color: #6c757d;
+            transition: all 0.3s ease;
+        }
+
+        .tab.active {
+            color: #4facfe;
+            border-bottom: 3px solid #4facfe;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #6c757d;
+        }
+
+        .loading i {
+            font-size: 2rem;
+            animation: spin 1s linear infinite;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .result-card {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 15px;
+        }
+
+        .result-card h3 {
+            color: #495057;
+            margin-bottom: 10px;
+        }
+
+        .download-buttons {
+            margin-top: 15px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-download {
+            padding: 8px 16px;
+            background: #28a745;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: background 0.3s ease;
+        }
+
+        .btn-download:hover {
+            background: #218838;
+        }
+
+        .chat-section {
+            grid-column: 1 / -1;
+            margin-top: 30px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 25px;
+        }
+
+        .chat-box {
+            background: white;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            height: 300px;
+            overflow-y: auto;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+
+        .chat-input-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        .chat-input-group input {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            padding: 10px;
+            border-radius: 8px;
+        }
+
+        .message.user {
+            background: #e3f2fd;
+            margin-left: 20%;
+        }
+
+        .message.bot {
+            background: #f1f8e9;
+            margin-right: 20%;
+        }
+
+        .alert {
+            padding: 15px;
+            margin-bottom: 20px;
+            border: 1px solid transparent;
+            border-radius: 4px;
+        }
+
+        .alert-success {
+            color: #155724;
+            background-color: #d4edda;
+            border-color: #c3e6cb;
+        }
+
+        .alert-error {
+            color: #721c24;
+            background-color: #f8d7da;
+            border-color: #f5c6cb;
+        }
+
+        .feedback-section {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+
+        .feedback-section textarea {
+            width: 100%;
+            min-height: 80px;
+            padding: 10px;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            margin-bottom: 10px;
+        }
+
+        .syllabus-info {
+            background: #e8f4f8;
+            border: 1px solid #b8daff;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        .syllabus-info h3 {
+            color: #004085;
+            margin-bottom: 10px;
+        }
+
+        .syllabus-info p {
+            color: #004085;
+            margin: 5px 0;
+            font-size: 14px;
+        }
+
+        /* IMPROVED CONTENT DISPLAY WITH BETTER ALIGNMENT */
+        .content-display {
+            background: #ffffff;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 15px 0;
+            max-height: 500px;
+            overflow-y: auto;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-size: 14px;
+            line-height: 1.6;
+            color: #333;
+        }
+
+        /* Enhanced formatting for lesson plan content */
+        .content-display h1, .content-display h2, .content-display h3, .content-display h4 {
+            color: #2c3e50;
+            margin: 20px 0 10px 0;
+            font-weight: 600;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 5px;
+        }
+
+        .content-display h1 { font-size: 24px; }
+        .content-display h2 { font-size: 20px; }
+        .content-display h3 { font-size: 18px; }
+        .content-display h4 { font-size: 16px; }
+
+        .content-display p {
+            margin: 10px 0;
+            text-align: justify;
+        }
+
+        .content-display strong {
+            color: #2c3e50;
+            font-weight: 600;
+        }
+
+        .content-display ul, .content-display ol {
+            margin: 10px 0;
+            padding-left: 25px;
+        }
+
+        .content-display li {
+            margin: 5px 0;
+        }
+
+        /* Table styling for lesson plan tables */
+        .content-display table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            background: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .content-display th, .content-display td {
+            border: 1px solid #ddd;
+            padding: 12px 8px;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        .content-display th {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            font-weight: 600;
+            font-size: 13px;
+        }
+
+        .content-display td {
+            background: #f8f9fa;
+            font-size: 12px;
+        }
+
+        .content-display tr:nth-child(even) td {
+            background: #ffffff;
+        }
+
+        .content-display tr:hover td {
+            background: #e3f2fd;
+        }
+
+        /* Module section styling */
+        .content-display .module-section {
+            background: #f8f9fa;
+            border-left: 4px solid #4facfe;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        /* Day by day breakdown styling */
+        .content-display .day-item {
+            background: #ffffff;
+            border: 1px solid #e9ecef;
+            border-radius: 6px;
+            padding: 10px;
+            margin: 8px 0;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        /* Assessment checkpoint styling */
+        .content-display .checkpoint {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 4px;
+            padding: 8px;
+            margin: 5px 0;
+            font-size: 12px;
+        }
+
+        /* Better formatting for JSON content */
+        .content-display pre {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 4px;
+            padding: 15px;
+            white-space: pre-wrap;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            overflow-x: auto;
+        }
+
+        /* Responsive design for content display */
+        @media (max-width: 768px) {
+            .content-display {
+                padding: 15px;
+                font-size: 13px;
+            }
+            
+            .content-display table {
+                font-size: 11px;
+            }
+            
+            .content-display th, .content-display td {
+                padding: 8px 6px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+                gap: 20px;
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .download-buttons {
+                flex-direction: column;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-graduation-cap"></i> AI Academic Content Generator</h1>
+            <p>Generate comprehensive lesson plans, assessments, and educational content using Meta Llama 3.1 8B</p>
+        </div>
+
+        <div class="main-content">
+            <div class="input-section">
+                <h2><i class="fas fa-cogs"></i> Course Configuration</h2>
+                
+                <!-- Syllabus Information -->
+                <div class="syllabus-info">
+                    <h3><i class="fas fa-info-circle"></i> Syllabus Information</h3>
+                    <p><strong>Course:</strong> Artificial Intelligence</p>
+                    <p><strong>Modules:</strong> 5 modules covering Intelligent Agents, Problem Solving, Game Playing, Logical Agents, and Knowledge Representation</p>
+                    <p><strong>Topics:</strong> Comprehensive AI curriculum with practical case studies</p>
+                    <p><strong>Status:</strong> Pre-loaded and ready for lesson planning</p>
+                </div>
+                
+                <!-- Flash messages -->
+                <div id="alertContainer"></div>
+
+                <form id="syllabusForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="syllabusTitle"><i class="fas fa-tag"></i> Course Title</label>
+                            <input type="text" id="syllabusTitle" name="syllabus_title" value="Artificial Intelligence" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="availableDays"><i class="fas fa-calendar-days"></i> Available Teaching Days</label>
+                            <select id="availableDays" name="available_days" required>
+                                <option value="3">3 days per week</option>
+                                <option value="4">4 days per week</option>
+                                <option value="5" selected>5 days per week</option>
+                                <option value="6">6 days per week</option>
+                                <option value="7">7 days per week</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="teachingStyle"><i class="fas fa-chalkboard-teacher"></i> Teaching Style</label>
+                            <select id="teachingStyle" name="teaching_style">
+                                <option value="">Default (Let AI decide)</option>
+                                <option value="interactive">Interactive</option>
+                                <option value="lecture">Lecture</option>
+                                <option value="project-based">Project-Based</option>
+                                <option value="flipped-classroom">Flipped Classroom</option>
+                                <option value="discussion">Discussion</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="studentLevel"><i class="fas fa-user-graduate"></i> Student Level</label>
+                            <select id="studentLevel" name="student_level">
+                                <option value="">Default (Let AI decide)</option>
+                                <option value="beginner">Beginner</option>
+                                <option value="intermediate">Intermediate</option>
+                                <option value="advanced">Advanced</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="learningObjectives"><i class="fas fa-bullseye"></i> Learning Objectives (comma separated)</label>
+                        <input type="text" id="learningObjectives" name="learning_objectives" placeholder="e.g. Understand AI basics, Apply search algorithms, ...">
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-magic"></i> Generate Lesson Plan & Assessments
+                    </button>
+                </form>
+            </div>
+
+            <div class="output-section">
+                <h2><i class="fas fa-file-alt"></i> Generated Content</h2>
+                
+                <div class="tabs">
+                    <button class="tab active" onclick="showTab('lesson-plan')">
+                        <i class="fas fa-calendar-alt"></i> Lesson Plan
+                    </button>
+                    <button class="tab" onclick="showTab('assessments')">
+                        <i class="fas fa-clipboard-check"></i> Assessments
+                    </button>
+                    <button class="tab" onclick="showTab('summary')">
+                        <i class="fas fa-chart-bar"></i> Summary
+                    </button>
+                </div>
+
+                <div id="lesson-plan" class="tab-content active">
+                    <div id="lessonPlanContent">
+                        <p style="color: #6c757d; text-align: center; padding: 40px;">
+                            <i class="fas fa-info-circle"></i><br>
+                            Configure your course settings and click "Generate" to create lesson plans
+                        </p>
+                    </div>
+                </div>
+
+                <div id="assessments" class="tab-content">
+                    <div id="assessmentsContent">
+                        <p style="color: #6c757d; text-align: center; padding: 40px;">
+                            <i class="fas fa-info-circle"></i><br>
+                            Configure your course settings and click "Generate" to create assessments
+                        </p>
+                    </div>
+                </div>
+
+                <div id="summary" class="tab-content">
+                    <div id="summaryContent">
+                        <p style="color: #6c757d; text-align: center; padding: 40px;">
+                            <i class="fas fa-info-circle"></i><br>
+                            Configure your course settings and click "Generate" to view summary
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="chat-section">
+            <h2><i class="fas fa-comments"></i> AI Teaching Assistant (Meta Llama 3.1)</h2>
+            <div id="chatBox" class="chat-box">
+                <div class="message bot">
+                    <strong>AI Assistant:</strong> Hello! I'm powered by Meta Llama 3.1 8B and ready to help you refine your lesson plans and assessments. Feel free to ask questions or request modifications to the generated content.
+                </div>
+            </div>
+            <div class="chat-input-group">
+                <input type="text" id="chatInput" placeholder="Ask for refinements, teaching strategies, or guidance...">
+                <button class="btn btn-primary" onclick="sendMessage()">
+                    <i class="fas fa-paper-plane"></i> Send
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentSyllabusId = null;
+        let generatedContent = {};
+
+        // Tab functionality
+        function showTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Remove active class from all tab buttons
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Show selected tab
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // Enhanced content formatting function
+        function formatLessonPlanContent(content) {
+            if (typeof content === 'object' && content.detailed_plan) {
+                content = content.detailed_plan;
+            }
+            
+            if (typeof content !== 'string') {
+                content = JSON.stringify(content, null, 2);
+            }
+
+            // Convert markdown-like formatting to HTML
+            content = content
+                // Convert **text** to <strong>text</strong>
+                .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                // Convert tables (basic markdown table support)
+                .replace(/\|(.+)\|/g, function(match, p1) {
+                    const cells = p1.split('|').map(cell => cell.trim());
+                    if (cells.some(cell => cell.includes('---'))) {
+                        return '<tr>' + cells.map(cell => '<th>' + cell.replace(/---/g, '') + '</th>').join('') + '</tr>';
+                    } else {
+                        return '<tr>' + cells.map(cell => '<td>' + cell + '</td>').join('') + '</tr>';
+                    }
+                })
+                // Convert line breaks
+                .replace(/\n/g, '<br>');
+
+            // Wrap tables
+            if (content.includes('<tr>')) {
+                content = content.replace(/(<tr>.*?<\/tr>)/gs, '<table>$1</table>');
+            }
+
+            return content;
+        }
+
+        // Form submission
+        document.getElementById('syllabusForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+            // Add learning objectives as a list if provided
+            const learningObjectives = document.getElementById('learningObjectives').value;
+            if (learningObjectives) {
+                formData.set('learning_objectives', learningObjectives);
+            }
+            // Show loading
+            showLoading();
+            try {
+                const response = await fetch('/generate_content', {
+                    method: 'POST',
+                    body: formData
+                });
+                const result = await response.json();
+                if (result.success) {
+                    currentSyllabusId = result.syllabus_id;
+                    generatedContent = result;
+                    displayResults(result);
+                    showAlert('Content generated successfully using Meta Llama 3.1!', 'success');
+                } else {
+                    showAlert('Error: ' + result.error, 'error');
+                }
+            } catch (error) {
+                showAlert('Network error: ' + error.message, 'error');
+            }
+        });
+
+        function showLoading() {
+            const loadingHTML = `
+                <div class="loading">
+                    <i class="fas fa-spinner"></i>
+                    <p>Generating content with Meta Llama 3.1 8B...</p>
+                    <small>This may take a few moments</small>
+                </div>
+            `;
+            
+            document.getElementById('lessonPlanContent').innerHTML = loadingHTML;
+            document.getElementById('assessmentsContent').innerHTML = loadingHTML;
+            document.getElementById('summaryContent').innerHTML = loadingHTML;
+        }
+
+        function displayResults(data) {
+            // Format and display lesson plan with improved alignment
+            const formattedContent = formatLessonPlanContent(data.lesson_plan.detailed_plan || data.lesson_plan);
+            
+            const lessonPlanHTML = `
+                <div class="result-card">
+                    <h3><i class="fas fa-calendar-week"></i> Weekly Lesson Plan</h3>
+                    <p><strong>Duration:</strong> ${data.lesson_plan.total_weeks || 'N/A'} weeks</p>
+                    <p><strong>Available Days:</strong> ${data.lesson_plan.available_days || 'N/A'} days per week</p>
+                    
+                    <div class="content-display">
+                        ${formattedContent}
+                    </div>
+                    
+                    <div class="feedback-section">
+                        <h4><i class="fas fa-comment-dots"></i> Provide Feedback</h4>
+                        <textarea id="lessonFeedback" placeholder="Share your thoughts on this lesson plan..."></textarea>
+                        <button class="btn btn-secondary" onclick="refineLessonPlan()">
+                            <i class="fas fa-edit"></i> Refine Plan
+                        </button>
+                    </div>
+                    
+                    <div class="download-buttons">
+                        <a href="/download/pdf/lesson_plan/${data.syllabus_id}" class="btn-download">
+                            <i class="fas fa-file-pdf"></i> Download PDF
+                        </a>
+                        <a href="/download/docx/lesson_plan/${data.syllabus_id}" class="btn-download">
+                            <i class="fas fa-file-word"></i> Download DOCX
+                        </a>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('lessonPlanContent').innerHTML = lessonPlanHTML;
+
+            // Display assessments
+            let assessmentHTML = '';
+            const levels = ['easy', 'medium', 'hard'];
+            
+            levels.forEach(level => {
+                if (data.assessments[level]) {
+                    const formattedAssessment = formatLessonPlanContent(data.assessments[level]);
+                    assessmentHTML += `
+                        <div class="result-card">
+                            <h3><i class="fas fa-star${level === 'easy' ? '' : level === 'medium' ? '-half-alt' : 's'}"></i> ${level.toUpperCase()} Level Assessment</h3>
+                            <div class="content-display">
+                                ${formattedAssessment}
+                            </div>
+                            
+                            <div class="feedback-section">
+                                <textarea id="${level}Feedback" placeholder="Feedback for ${level} level assessment..."></textarea>
+                                <button class="btn btn-secondary" onclick="refineAssessment('${level}')">
+                                    <i class="fas fa-edit"></i> Refine Assessment
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }
+            });
+            
+            assessmentHTML += `
+                <div class="download-buttons">
+                    <a href="/download/pdf/assessments/${data.syllabus_id}" class="btn-download">
+                        <i class="fas fa-file-pdf"></i> Download All Assessments PDF
+                    </a>
+                    <a href="/download/docx/assessments/${data.syllabus_id}" class="btn-download">
+                        <i class="fas fa-file-word"></i> Download All Assessments DOCX
+                    </a>
+                </div>
+            `;
+            
+            document.getElementById('assessmentsContent').innerHTML = assessmentHTML;
+
+            // Display summary
+            const summaryHTML = `
+                <div class="result-card">
+                    <h3><i class="fas fa-chart-pie"></i> Course Overview</h3>
+                    <div class="content-display">
+                        <h4>Course Details</h4>
+                        <p><strong>Course Title:</strong> ${document.getElementById('syllabusTitle').value}</p>
+                        <p><strong>Teaching Schedule:</strong> ${data.lesson_plan.available_days} days per week for ${data.lesson_plan.total_weeks} weeks</p>
+                        <p><strong>Total Modules:</strong> ${data.preprocessed_data.modules ? data.preprocessed_data.modules.length : 'N/A'}</p>
+                        <p><strong>Topics Covered:</strong> ${data.preprocessed_data.topics ? data.preprocessed_data.topics.length : 'N/A'}</p>
+                        <p><strong>Case Studies:</strong> ${data.preprocessed_data.case_studies ? data.preprocessed_data.case_studies.length : 'N/A'}</p>
+                        <p><strong>Assessment Levels:</strong> 3 (Easy, Medium, Hard)</p>
+
+                        <h4>Course Modules</h4>
+                        ${data.preprocessed_data.modules ? 
+                            '<ul>' + data.preprocessed_data.modules.map(module => '<li>' + module + '</li>').join('') + '</ul>' : 
+                            '<p>No modules found</p>'}
+
+                        <h4>Case Studies Included</h4>
+                        ${data.preprocessed_data.case_studies && data.preprocessed_data.case_studies.length > 0 ? 
+                            '<ul>' + data.preprocessed_data.case_studies.map(cs => '<li>' + cs + '</li>').join('') + '</ul>' : 
+                            '<p>No case studies found</p>'}
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('summaryContent').innerHTML = summaryHTML;
+        }
+
+        // Refinement functions
+        async function refineLessonPlan() {
+            const feedback = document.getElementById('lessonFeedback').value;
+            if (!feedback.trim()) {
+                showAlert('Please provide feedback before refining.', 'error');
+                return;
+            }
+            
+            await refineContent(generatedContent.lesson_plan, feedback, 'lesson plan');
+        }
+
+        async function refineAssessment(level) {
+            const feedback = document.getElementById(level + 'Feedback').value;
+            if (!feedback.trim()) {
+                showAlert('Please provide feedback before refining.', 'error');
+                return;
+            }
+            
+            await refineContent(generatedContent.assessments[level], feedback, `${level} assessment`);
+        }
+
+        async function refineContent(content, feedback, contentType) {
+            try {
+                const response = await fetch('/refine_content', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        content: typeof content === 'object' ? JSON.stringify(content) : content,
+                        feedback: feedback,
+                        content_type: contentType
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    // Add refined content to chat
+                    addMessageToChat('You', `Refinement request for ${contentType}: ${feedback}`, 'user');
+                    addMessageToChat('AI Assistant', result.refined_content, 'bot');
+                    showAlert('Refinement suggestions added to chat!', 'success');
+                } else {
+                    showAlert('Error refining content: ' + result.error, 'error');
+                }
+            } catch (error) {
+                showAlert('Error: ' + error.message, 'error');
+            }
+        }
+
+        // Chat functionality
+       async function sendMessage() {
+           const input = document.getElementById('chatInput');
+           const message = input.value.trim();
+           
+           if (!message) return;
+           
+           // Add user message
+           addMessageToChat('You', message, 'user');
+           input.value = '';
+           
+           try {
+               const response = await fetch('/chat', {
+                   method: 'POST',
+                   headers: {
+                       'Content-Type': 'application/json',
+                   },
+                   body: JSON.stringify({
+                       message: message,
+                       context: currentSyllabusId ? `Syllabus ID: ${currentSyllabusId}` : ''
+                   })
+               });
+               
+               const result = await response.json();
+               
+               if (result.success) {
+                   addMessageToChat('AI Assistant', result.response, 'bot');
+               } else {
+                   addMessageToChat('AI Assistant', 'Sorry, I encountered an error: ' + result.error, 'bot');
+               }
+           } catch (error) {
+               addMessageToChat('AI Assistant', 'Network error: ' + error.message, 'bot');
+           }
+       }
+
+       function addMessageToChat(sender, message, type) {
+           const chatBox = document.getElementById('chatBox');
+           const messageDiv = document.createElement('div');
+           messageDiv.className = `message ${type}`;
+           messageDiv.innerHTML = `<strong>${sender}:</strong> ${message}`;
+           chatBox.appendChild(messageDiv);
+           chatBox.scrollTop = chatBox.scrollHeight;
+       }
+
+       // Allow Enter key to send message
+       document.getElementById('chatInput').addEventListener('keypress', function(e) {
+           if (e.key === 'Enter') {
+               sendMessage();
+           }
+       });
+
+       // Alert functionality
+       function showAlert(message, type) {
+           const alertContainer = document.getElementById('alertContainer');
+           const alertDiv = document.createElement('div');
+           alertDiv.className = `alert alert-${type}`;
+           alertDiv.textContent = message;
+           
+           alertContainer.innerHTML = '';
+           alertContainer.appendChild(alertDiv);
+           
+           // Auto-hide after 5 seconds
+           setTimeout(() => {
+               alertDiv.remove();
+           }, 5000);
+       }
+   </script>
+</body>
+</html>
